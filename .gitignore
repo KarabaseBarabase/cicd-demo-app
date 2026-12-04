@@ -361,3 +361,12 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Local Python and pipeline output
+.venv/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+build-info.txt
+health.json
