@@ -1,0 +1,32 @@
+---
+- name: Deploy student calculator
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+  tasks:
+    - name: Confirm that the image is in this Docker Engine
+      ansible.builtin.command:
+        argv: [docker, image, inspect, "{{ app_image }}"]
+      changed_when: false
+
+    - name: Start the local image on the requested port
+      community.docker.docker_container:
+        name: student-app
+        image: "{{ app_image }}"
+        pull: false
+        state: started
+        restart_policy: on-failure
+        published_ports:
+          - "127.0.0.1:{{ app_port }}:8080"
+
+    - name: Wait for the calculator to become ready
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ app_port }}/health"
+        status_code: 200
+        use_proxy: false
+      register: health
+      until: health.status == 200 and (health.json | default({})).get('status') == 'ok'
+      retries: 12
+      delay: 1

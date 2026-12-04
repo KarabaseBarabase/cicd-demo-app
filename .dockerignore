@@ -1,0 +1,11 @@
+.git
+.venv
+**/__pycache__
+**/*.pyc
+.coverage*
+coverage.xml
+htmlcov
+build-info.txt
+tests
+ansible
+Jenkinsfile
